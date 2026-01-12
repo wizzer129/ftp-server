@@ -15,7 +15,24 @@ const ftpServer = new FtpSrv({
 
 ftpServer.on('login', ({ connection, username, password }, resolve, reject) => {
 	// Accept anonymous or any username/password and set the root to upload directory
-	console.log('User logged in:', username);
+	console.log('User logged in:', { username, password });
+	
+	connection.on('STOR', (error, filePath) => {
+		if (error) {
+			console.error('Upload error:', error);
+		} else {
+			console.log('File uploaded:', filePath);
+		}
+	});
+	
+	connection.on('RETR', (error, filePath) => {
+		if (error) {
+			console.error('Download error:', error);
+		} else {
+			console.log('File downloaded:', filePath);
+		}
+	});
+	
 	resolve({ root: UPLOAD_DIR });
 });
 
